@@ -302,10 +302,10 @@ vim.api.nvim_create_user_command("ClickHouseSchema", function()
   end)
 end, {})
 
-vim.keymap.set("n", "<leader>chv", "<cmd>ClickHouseVisiDataPane<cr>", { desc = "ClickHouse in pane" })
-vim.keymap.set("n", "<leader>cht", "<cmd>ClickHouseVisiDataTab<cr>", { desc = "ClickHouse in tab" })
+vim.keymap.set("n", "<leader>vch", "<cmd>ClickHouseVisiDataPane<cr>", { desc = "ClickHouse in pane" })
+vim.keymap.set("n", "<leader>tch", "<cmd>ClickHouseVisiDataTab<cr>", { desc = "ClickHouse in tab" })
 vim.keymap.set("n", "<leader>ch", "<cmd>ClickHouse<cr>", { desc = "ClickHouse in buffer" })
-vim.keymap.set("n", "<leader>chs", "<cmd>ClickHouseSaveCSV<cr>", { desc = "ClickHouse save CSV" })
-vim.keymap.set("n", "<leader>cs", "<cmd>ClickHouseSchema<cr>", { desc = "ClickHouse schema browser" })
+vim.keymap.set("n", "<leader>cS", "<cmd>ClickHouseSaveCSV<cr>", { desc = "ClickHouse save CSV" })
+vim.keymap.set("n", "<leader>ce", "<cmd>ClickHouseSchema<cr>", { desc = "ClickHouse schema browser" })
 
 return {}
