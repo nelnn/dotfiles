@@ -125,6 +125,11 @@
       "ubuntu26",
       "x220"
     ],
+    ".config/nvim/lua/config/tabline.lua": [
+      "mac",
+      "ubuntu26",
+      "x220"
+    ],
     ".config/nvim/lua/plugins/compile-mode.lua": [
       "x220"
     ],

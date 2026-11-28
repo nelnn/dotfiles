@@ -1,1 +1,0 @@
-{{ if or (and (eq .chezmoi.os "darwin") (eq .profile "mac")) (and (eq .chezmoi.os "linux") (or (eq .profile "ubuntu26") (eq .profile "x220"))) }}{{ include ".chezmoitemplates/profiles/core/.config/zathura/zathurarc" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ end -}}

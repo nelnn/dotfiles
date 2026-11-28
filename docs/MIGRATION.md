@@ -10,8 +10,8 @@ Rift, SketchyBar, and Vicinae files take precedence over branch snapshots.
 ## Decisions
 
 - Preserve branch behavior and presence/absence rather than overwrite every
-  machine with the Mac version. Identical files/bodies are shared. Larger
-  differences select raw profile bodies, especially shell, tmux and Yazi.
+  machine with the Mac version. Shared settings now live in the target's source
+  file, with template conditionals for machine-specific differences.
 - Mac Neovim now follows Ubuntu's newer configuration, excluding ClickHouse code
   and tests. X220 and Ubuntu output remain unchanged. Shared Ubuntu/Mac bodies
   are stored once; Mac-specific bodies adapt terminal integration and paths.

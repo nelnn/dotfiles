@@ -1,1 +1,13 @@
-{{ if (and (eq .chezmoi.os "darwin") (eq .profile "mac")) }}{{ include ".chezmoitemplates/profiles/mac/.config/zsh/.zprofile" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "ubuntu26"))) }}{{ include ".chezmoitemplates/profiles/ubuntu26/.config/zsh/.zprofile" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "x220"))) }}{{ include ".chezmoitemplates/profiles/x220/.config/zsh/.zprofile" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ end }}
+{{ if ne .profile "mac" -}}
+[[ ! -f "$HOME/.local/bin/env" ]] || source "$HOME/.local/bin/env"
+{{ end -}}
+{{ if eq .profile "ubuntu26" }}# Shared XDG roots and application paths (npm, Nimble, Pulumi, etc.).
+source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/profile"
+{{ else -}}
+source ~/.config/shell/profile
+{{ end -}}
+{{ if eq .profile "mac" }}
+# Added by OrbStack: command-line tools and integration
+# This won't be added again if you remove it.
+source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+{{ end }}

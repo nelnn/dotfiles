@@ -1,1 +1,56 @@
-{{ if (and (eq .chezmoi.os "linux") (or (eq .profile "ubuntu26"))) }}{{ include ".chezmoitemplates/profiles/ubuntu26/.local/bin/scripts/dmenu-notes" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "x220"))) }}{{ include ".chezmoitemplates/profiles/x220/.local/bin/scripts/dmenu-notes" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ end }}
+#!/usr/bin/env bash
+
+{{ if eq .profile "ubuntu26" -}}
+folder="$HOME/work/notes"
+
+# wofi works on GNOME Wayland in its normal-window fallback mode.  Keep dmenu
+# as a fallback so this script remains usable in an X11 session.
+menu() {
+  local prompt=$1
+  if command -v wofi >/dev/null 2>&1; then
+    wofi --normal-window --location center --show dmenu --prompt "$prompt" --lines 5 --insensitive
+  else
+    dmenu -l 5 -i -p "$prompt"
+  fi
+}
+
+newnote() {
+  dir="$(printf '%s\n' "$folder" "$folder"/*/ | sort -r | menu 'Choose directory:')" || exit 0
+  : "${dir:=$folder}"
+  name="$(printf '\n' | menu 'Enter a name:')" || exit 0
+  : "${name:=$(date +%F-w%V)}"
+  setsid -f "$TERMINAL" -e nvim "$dir/$name.md" >/dev/null 2>&1
+}
+
+selected() {
+{{ else -}}
+folder=$HOME/personal/notes/
+
+newnote () { \
+  dir="$(command ls -d "$folder" "$folder"*/ | dmenu -c -l 5 -i -p 'Choose directory: ')"|| exit 0
+  : "${dir:=$folder}"
+  name="$(echo "" | dmenu -c -sb "#300A3D" -nf "#D8DEE9" -p "Enter a name: " <&-)" || exit 0
+  : "${name:=$(date +%F)}"
+  setsid -f "$TERMINAL" -e nvim $dir$name".md" >/dev/null 2>&1
+}
+
+selected () { \
+{{ end }}  choice=$(
+{{ if eq .profile "ubuntu26" }}    {
+      printf 'New\n'
+      find "$folder" -type f -printf '%T@ %P\n' | sort -nr | cut -d' ' -f2-
+    } | menu 'Choose note or create new:'
+  ) || exit 0
+
+{{ else }}    echo -e "New\n$(find $folder -type f -printf '%T@ %P\n' | sort -nr | cut -d' ' -f2-)" | dmenu -c -l 5 -i -p "Choose note or create new: "
+  )
+{{ end }}  case $choice in
+    New) newnote ;;
+{{ if eq .profile "ubuntu26" }}    *.md) setsid -f "$TERMINAL" -e nvim "$folder/$choice" >/dev/null 2>&1 ;;
+    *) exit 0 ;;
+{{ else }}    *.md) setsid -f "$TERMINAL" -e nvim "$folder$choice" >/dev/null 2>&1 ;;
+    *) exit ;;
+{{ end }}  esac
+}
+
+selected

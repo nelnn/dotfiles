@@ -1,1 +1,118 @@
-{{ if (and (eq .chezmoi.os "linux") (or (eq .profile "ubuntu26"))) }}{{ include ".chezmoitemplates/profiles/ubuntu26/.config/vicinae/settings.json" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "darwin") (eq .profile "mac")) }}{{ include ".chezmoitemplates/profiles/mac/.config/vicinae/settings.json" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ end }}
+// This configuration is merged with the default vicinae configuration file, which you can obtain by running the `vicinae config default` command.
+// Every item defined in this file takes precedence over the values defined in the default config or any other imported file.
+//
+// You can make manual edits to this file, however you should keep in mind that this file may be written to by vicinae when a configuration change is made through the GUI.
+// When that happens, any custom comments or formatting will be lost.
+//
+// If you want to maintain a configuration file with your own comments and formatting, you should create a separate file and add it to the 'imports' array.
+//
+// Learn more about configuration at https://docs.vicinae.com/config
+
+{
+   "$schema": "https://vicinae.com/schemas/config.json",
+{{ if ne .profile "mac" }}   "close_on_focus_loss": true,
+{{ end }}   "pop_to_root_on_close": true,
+   "escape_key_behavior": "close_window",
+{{ if eq .profile "mac" }}   "tray": {
+      "enabled": false
+   },
+   "font": {
+      "normal": {
+         "family": ".AppleSystemUIFont"
+      }
+{{ else }}   "global_shortcuts": {
+      "toggle": "super+space"
+{{ end }}   },
+   "theme": {
+      "dark": {
+{{ if eq .profile "mac" }}         "name": "evergarden-winter"
+{{ else }}         "name": "evergarden-fall"
+{{ end }}      }
+   },
+   "telemetry": {
+      "system_info": false
+   },
+   "providers": {
+{{ if eq .profile "mac" }}      "@nsc/local-notes": {
+{{ else }}      "ai": {
+{{ end }}         "preferences": {
+{{ if eq .profile "mac" }}            "notesDirectory": "~/personal/notes"
+         },
+         "entrypoints": {
+            "notes": {
+               "shortcut": "super+control+alt+N"
+            }
+{{ else }}            "providers": {
+               "claude-code": {
+                  "type": "claude-code",
+                  "fields": {}
+               },
+               "codex": {
+                  "type": "codex",
+                  "fields": {}
+               }
+            },
+            "defaultModel": "codex:gpt-6.1-sol",
+            "instructions": "",
+            "enableTools": true
+{{ end }}         }
+      },
+      "applications": {
+         "entrypoints": {
+{{ if eq .profile "mac" }}            "com.apple.TV": {
+{{ else }}            "firefox": {
+{{ end }}               "enabled": false
+            },
+{{ if eq .profile "mac" }}            "com.apple.backup.launcher": {
+               "enabled": false
+            },
+            "com.apple.findmy": {
+               "enabled": false
+            },
+            "com.apple.helpviewer": {
+{{ else }}            "firefox_firefox": {
+{{ end }}               "enabled": false
+            }
+         }
+      },
+      "clipboard": {
+{{ if eq .profile "mac" }}         "entrypoints": {
+            "history": {
+               "shortcut": "alt+V"
+            }
+         }
+      },
+      "macos-settings": {
+         "entrypoints": {
+            "com.apple.Spotlight-Settings.extension": {
+               "enabled": false
+            }
+         }
+      },
+      "scripts": {
+{{ end }}         "preferences": {
+{{ if eq .profile "mac" }}            "customDirs": []
+         },
+         "entrypoints": {
+            "chromium-new-window.sh": {
+               "shortcut": "super+control+alt+W"
+            },
+            "finder-new-window.sh": {
+               "shortcut": "super+control+alt+F"
+            },
+            "ghostty-new-window.sh": {
+               "shortcut": "super+control+alt+RETURN"
+            }
+         }
+      }
+   }
+}{{ else }}            "monitoring": true,
+            "ignorePasswords": true,
+            "preserveTagged": true,
+            "ignoredApps": [],
+            "evictionThreshold": "never",
+            "eraseOnStartup": false
+         }
+      }
+   }
+}{{ end }}

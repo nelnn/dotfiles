@@ -1,1 +1,51 @@
-{{ if (and (eq .chezmoi.os "darwin") (eq .profile "mac")) }}{{ include ".chezmoitemplates/profiles/mac/.config/ghostty/config" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "ubuntu26"))) }}{{ include ".chezmoitemplates/profiles/ubuntu26/.config/ghostty/config" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ end }}
+{{ if eq .profile "mac" -}}
+# Reload Config: cmd + shift + ,
+macos-titlebar-style = transparent
+{{ else -}}
+# Start zsh as a login shell so ~/.zprofile is loaded.
+command = /usr/bin/zsh -l
+
+
+# Reload Config Keybind: Ctrl + Shift + ,
+# disable fullscreen
+keybind = ctrl+enter=unbind
+
+window-decoration = none
+{{ end -}}
+confirm-close-surface = false
+background = #000000
+{{ if eq .profile "mac" -}}
+background-opacity = 0.7
+macos-option-as-alt = true
+# theme = xcodedarkhc
+{{ else -}}
+background-opacity = 0.8
+{{ end -}}
+font-family = "JetBrains Mono"
+font-style = italic
+{{ if eq .profile "mac" -}}
+# window-decoration = false
+
+# Keybindings
+## Tmux Switching Windows (Cmd+number; Alt+number is reserved for Rift)
+## Note: \x02 = Ctrl+B
+# Override both physical keys and Ghostty's logical digit tab shortcuts.
+keybind = cmd+one=unbind
+keybind = cmd+two=unbind
+keybind = cmd+three=unbind
+keybind = cmd+four=unbind
+keybind = cmd+five=unbind
+keybind = cmd+six=unbind
+keybind = cmd+seven=unbind
+keybind = cmd+eight=unbind
+keybind = cmd+nine=unbind
+keybind = cmd+digit_1=text:\x021
+keybind = cmd+digit_2=text:\x022
+keybind = cmd+digit_3=text:\x023
+keybind = cmd+digit_4=text:\x024
+keybind = cmd+digit_5=text:\x025
+keybind = cmd+digit_6=text:\x026
+keybind = cmd+digit_7=text:\x027
+keybind = cmd+digit_8=text:\x028
+keybind = cmd+digit_9=text:\x029
+{{ end }}

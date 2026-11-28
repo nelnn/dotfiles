@@ -1,1 +1,3 @@
-{{ if (and (eq .chezmoi.os "darwin") (eq .profile "mac")) }}{{ include ".chezmoitemplates/profiles/mac/.config/tor/torrc" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ end }}
+# Tor does not expand XDG environment variables in these paths.
+DataDirectory {{ .chezmoi.homeDir }}/.local/share/tor
+CacheDirectory {{ .chezmoi.homeDir }}/.cache/tor

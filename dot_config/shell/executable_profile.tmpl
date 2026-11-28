@@ -1,1 +1,141 @@
-{{ if (and (eq .chezmoi.os "darwin") (eq .profile "mac")) }}{{ include ".chezmoitemplates/profiles/mac/.config/shell/profile" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "ubuntu26"))) }}{{ include ".chezmoitemplates/profiles/ubuntu26/.config/shell/profile" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "x220"))) }}{{ include ".chezmoitemplates/profiles/x220/.config/shell/profile" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ end }}
+#!/bin/sh
+# shellcheck disable=SC2155
+export PATH="$PATH:$(find ~/.local/bin -type d | paste -sd ':' -)"
+
+{{ if ne .profile "mac" -}}
+{{ if eq .profile "ubuntu26" }}# if [ -f "$HOME/.env" ]; then
+#   export $(grep -v '^#' "$HOME/.env" | xargs)
+# fi
+
+{{ else -}}
+if [ -f "$HOME/.env" ]; then
+  export $(grep -v '^#' "$HOME/.env" | xargs)
+fi
+
+{{ end -}}
+{{ end }}# Default Programs:
+export EDITOR="nvim"
+{{ if eq .profile "mac" -}}
+export TERMINAL="com.mitchellh.ghostty"
+export BROWSER="org.chromium.Chromium"
+{{ else -}}
+{{ if eq .profile "ubuntu26" }}export TERMINAL="ghostty"
+# export BROWSER="brave.desktop"
+
+{{ else -}}
+export TERMINAL="st"
+export BROWSER="brave.desktop"
+
+{{ end -}}
+{{ end }}
+# ~/ Clean-up:
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_CACHE_HOME="$HOME/.cache"
+{{ if eq .profile "mac" -}}
+export XDG_STATE_HOME="$HOME/.local/state"
+{{ else -}}
+export XINITRC="$XDG_CONFIG_HOME/x11/xinitrc"
+{{ end }}
+export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
+export GOPATH="$XDG_DATA_HOME/go"
+export GOMODCACHE="$XDG_CACHE_HOME/go/mod"
+export PATH=$PATH:$GOPATH/bin
+export PYTHONSTARTUP="$XDG_CONFIG_HOME/python/.pythonstartup"
+export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME/npm/npmrc"
+{{ if eq .profile "ubuntu26" -}}
+export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
+export NIMBLE_DIR="$XDG_DATA_HOME/nimble"
+export PULUMI_HOME="$XDG_DATA_HOME/pulumi"
+{{ end -}}
+export WGETRC="$XDG_CONFIG_HOME/wget/wgetrc"
+export DOCKER_CONFIG="$XDG_CONFIG_HOME/docker"
+{{ if eq .profile "mac" -}}
+export COLIMA_HOME="$HOME/.config/colima"
+{{ end -}}
+export IPYTHONDIR="$XDG_CONFIG_HOME/ipython"
+export TINYTEX="$XDG_DATA_HOME/TinyTeX"
+export NVM_DIR="$XDG_DATA_HOME/nvm"
+export RUSTUP_HOME="$XDG_CONFIG_HOME/rustup"
+export CARGO_HOME="$XDG_DATA_HOME/cargo"
+{{ if eq .profile "mac" -}}
+export PATH="$CARGO_HOME/bin:$PATH"
+{{ end -}}
+export GIT_CONFIG_GLOBAL="$XDG_CONFIG_HOME/git/config"
+{{ if eq .profile "mac" -}}
+export VISIDATA_DIR="$XDG_DATA_HOME/visidata"
+
+## aws
+export AWS_SHARED_CREDENTIALS_FILE="$XDG_CONFIG_HOME/aws/credentials"
+export AWS_CONFIG_FILE="$XDG_CONFIG_HOME/aws/config"
+
+## Terraform
+export TF_CLI_CONFIG_FILE="$XDG_CONFIG_HOME/terraform/terraform.rc"
+
+## Python
+export PYTHON_HISTORY="$XDG_STATE_HOME/python/history"
+export MPLCONFIGDIR="$XDG_CONFIG_HOME/matplotlib"
+export JUPYTER_CONFIG_DIR="$HOME/.config/jupyter"
+
+# JS
+export BUN_INSTALL="$HOME/.local/share/bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+## Homebrew
+export PATH="/opt/homebrew/bin:$PATH"
+export HOMEBREW_NO_AUTO_UPDATE=1
+{{ end }}
+## History files:
+export WGET_HIST="$XDG_DATA_HOME/wget-hsts"
+export SQLITE_HISTORY="$XDG_DATA_HOME/sqlite_history"
+export PSQL_HISTORY="$XDG_DATA_HOME/psql_history"
+{{ if eq .profile "mac" -}}
+export HISTFILE="$XDG_STATE_HOME/zsh/history"
+
+# Agents
+export PI_CODING_AGENT_DIR="$XDG_CONFIG_HOME/pi/agent"
+export PI_CODING_AGENT_SESSION_DIR="$XDG_DATA_HOME/pi/sessions"
+
+{{ else -}}
+export HISTFILE="$XDG_DATA_HOME/zsh_history"
+
+# Paths
+export PATH="$HOME/.local/bin/scripts:$PATH"
+{{ if eq .profile "ubuntu26" -}}
+export PATH="$HOME/.local/bin/scripts/work:$PATH"
+export PATH="$XDG_DATA_HOME/cargo/bin:$PATH"
+
+# Flutter
+export PATH="$HOME/build/flutter/bin:$PATH"
+export PATH="$HOME/build/fvm/bin:$PATH"
+
+# AICO
+export BIFROST_REPO="$HOME/work/bifrost"
+export PATH="$PULUMI_HOME/bin:$PATH"
+export BIFROST_SSO_URL="https://d-9c677f3c10.awsapps.com/start/#"
+export PATH="$PATH:/opt/mssql-tools18/bin" # MS sqlcmd
+{{ else -}}
+export PATH="$HOME/.local/bin/scripts/statusbar:$PATH"
+## opencode
+export PATH={{ .chezmoi.homeDir }}/.opencode/bin:$PATH
+{{ end -}}
+{{ end }}
+# Export other program settings
+{{ if eq .profile "mac" -}}
+## eza icons in terminal output:
+export EZA_ICONS_AUTO=1
+{{ end -}}
+## ls enable directory color:
+export CLICOLOR=1
+export LSCOLORS=gxfxcxdxbxegedabagacad
+## Enable man syntax highlighting
+export LESS_TERMCAP_mb=$'\e[1;32m'
+export LESS_TERMCAP_md=$'\e[1;32m'
+export LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_se=$'\e[0m'
+export LESS_TERMCAP_so=$'\e[01;33m'
+export LESS_TERMCAP_ue=$'\e[0m'
+export LESS_TERMCAP_us=$'\e[1;4;31m'
+{{ if eq .profile "x220" }}
+# Start X on login
+[[ -z $DISPLAY && $(tty) = /dev/tty1 ]] && exec startx
+{{ end }}

@@ -12,7 +12,7 @@ return {
       require('mini.splitjoin').setup()
       require('mini.statusline').setup()
       require("mini.surround").setup()
-      require('mini.tabline').setup()
+      require('config.tabline')
       require('mini.trailspace').setup()
       require('mini.visits').setup()
 

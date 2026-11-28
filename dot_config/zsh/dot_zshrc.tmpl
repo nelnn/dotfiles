@@ -1,1 +1,184 @@
-{{ if (and (eq .chezmoi.os "darwin") (eq .profile "mac")) }}{{ include ".chezmoitemplates/profiles/mac/.config/zsh/.zshrc" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "ubuntu26"))) }}{{ include ".chezmoitemplates/profiles/ubuntu26/.config/zsh/.zshrc" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "x220"))) }}{{ include ".chezmoitemplates/profiles/x220/.config/zsh/.zshrc" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ end }}
+{{ if ne .profile "ubuntu26" -}}
+# Start Tmux
+{{ end -}}
+{{ if eq .profile "x220" }}# if [ -x "$(command -v tmux)" ] && [ -n "${DISPLAY}" ] && [ -z "${TMUX}" ]; then
+#     tmux attach-session -t 0 || tmux new-session -s 0
+# fi
+
+{{ end -}}
+{{ if ne .profile "ubuntu26" }}# Attach only if there's no session
+if command -v tmux &> /dev/null && [ -z "$TMUX" ]; then
+  if ! tmux has-session 2>/dev/null; then
+{{ end -}}
+{{ if eq .profile "mac" }}    tmux new-session -s default
+{{ else if eq .profile "x220" }}    tmux new-session -s 0
+{{ end -}}
+{{ if ne .profile "ubuntu26" }}  fi
+fi
+{{ else -}}
+# Start or attach to the Herdr session.
+# if command -v herdr &> /dev/null && [ -z "$HERDR_ENV" ]; then
+#   herdr --session default
+# fi
+{{ end }}
+setopt auto_cd
+
+# Enable colors and change prompt:
+autoload -U colors && colors
+
+{{ if ne .profile "x220" -}}
+# Use two lines in Git repositories, one line elsewhere.
+autoload -Uz add-zsh-hook
+update_prompt_layout() {
+    local branch
+    typeset -g prompt_git_text='' prompt_newline='' prompt_right_up='' prompt_right_down=''
+    if branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null) ||
+       branch=$(git rev-parse --short HEAD 2>/dev/null); then
+        # Escape percent signs so branch names aren't interpreted as prompt codes.
+        prompt_git_text=" (${branch//\%/%%})"
+        prompt_newline=$'\n'
+        prompt_right_up=$'\e[1A'
+        prompt_right_down=$'\e[1B'
+{{ else -}}
+# Git Status Prompt
+# Using single quotes around the PROMPT is very important, otherwise
+# the git branch will always be empty. Using single quotes delays the
+# evaluation of the prompt. Also PROMPT is an alias to PS1.
+git_prompt() {
+    local branch="$(git symbolic-ref HEAD 2> /dev/null | cut -d'/' -f3-)"
+    local branch_truncated="${branch##*[/|--]}"
+    if (( ${#branch} > 20 )); then
+        branch="...${branch_truncated}"
+{{ end }}    fi
+{{ if eq .profile "x220" }}
+    [ -n "${branch}" ] && echo " (${branch})"
+{{ end -}}
+}
+{{ if ne .profile "x220" -}}
+add-zsh-hook precmd update_prompt_layout
+{{ end }}
+{{ if ne .profile "x220" -}}
+# Keep substitutions deferred until the prompt is rendered.
+{{ else -}}
+# Prompt Config
+{{ end -}}
+setopt PROMPT_SUBST
+{{ if ne .profile "x220" -}}
+PROMPT='%B%{$fg[red]%}[%{$fg[blue]%}%(6~|.../%1~|%~)%{$fg[red]%}]%{$fg[green]%}${prompt_git_text}%{$reset_color%}${prompt_newline}%{$fg[yellow]%}%{$fg[magenta]%}%(?.$.)%b '
+# Keep the date on the first line; cursor movements are zero-width to ZLE.
+RPROMPT='%{${prompt_right_up}%}%{$fg[cyan]%}[%D{%a}·%D{%f%b}·%D{%H:%M}]%{$reset_color%}%{${prompt_right_down}%}'
+{{ else -}}
+PROMPT=$'%B%{$fg[red]%}[%{$fg[blue]%}%(6~|.../%1~|%~)%{$fg[red]%}]%{$fg[green]%}$(git_prompt)%{$reset_color%}%{$fg[yellow]%}%{$fg[magenta]%}%(?.$.)%b '
+# Show Datetime on the right side.
+RPROMPT='%{$fg[cyan]%}[%D{%f/%m/%y} | %D{%H:%M:%S}]'
+{{ end }}
+{{ if eq .profile "mac" -}}
+# Persistent history in the XDG state directory:
+HISTSIZE=100000
+SAVEHIST=100000
+HISTFILE=${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history
+[[ -d ${HISTFILE:h} ]] || mkdir -p -m 700 -- "${HISTFILE:h}"
+{{ else -}}
+# History in cache directory:
+HISTSIZE=10000000
+SAVEHIST=10000000
+HISTFILE="${XDG_DATA_HOME:-$HOME/.local/share}/zsh_history"
+{{ end -}}
+setopt appendhistory
+
+# Basic auto/tab complete:
+autoload -U compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+zmodload zsh/complist
+{{ if eq .profile "mac" -}}
+compinit
+{{ else -}}
+# compinit
+{{ end -}}
+_comp_options+=(globdots)		# Include hidden files.
+
+
+#############################
+######### VIM MODE ##########
+#############################
+
+# vi mode
+bindkey -v
+export KEYTIMEOUT=1
+
+# Use vim keys in tab complete menu:
+bindkey -M menuselect 'h' vi-backward-char
+bindkey -M menuselect 'k' vi-up-line-or-history
+bindkey -M menuselect 'l' vi-forward-char
+bindkey -M menuselect 'j' vi-down-line-or-history
+bindkey -v '^?' backward-delete-char
+
+# Change cursor shape for different vi modes.
+function zle-keymap-select {
+  if [[ ${KEYMAP} == vicmd ]] ||
+     [[ $1 = 'block' ]]; then
+    echo -ne '\e[1 q'
+  elif [[ ${KEYMAP} == main ]] ||
+       [[ ${KEYMAP} == viins ]] ||
+       [[ ${KEYMAP} = '' ]] ||
+       [[ $1 = 'beam' ]]; then
+    echo -ne '\e[5 q'
+  fi
+}
+zle -N zle-keymap-select
+zle-line-init() {
+    zle -K viins # initiate `vi insert` as keymap (can be removed if `bindkey -V` has been set elsewhere)
+    echo -ne "\e[5 q"
+}
+zle -N zle-line-init
+echo -ne '\e[5 q' # Use beam shape cursor on startup.
+preexec() { echo -ne '\e[5 q' ;} # Use beam shape cursor for each new prompt.
+
+# Load aliases and shortcuts if existent.
+[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/shell/shortcutrc" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/shortcutrc"
+[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/shell/shortcutenvrc" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/shortcutenvrc"
+[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliasrc" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliasrc"
+{{ if eq .profile "mac" -}}
+[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/shell/workaliasrc" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/workaliasrc"
+{{ end -}}
+[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/shell/zshnameddirrc" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/zshnameddirrc"
+
+# zsh-autosuggestions
+{{ if eq .profile "mac" -}}
+source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+{{ else if eq .profile "ubuntu26" -}}
+source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+{{ else -}}
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+{{ end -}}
+bindkey '^@' autosuggest-accept # Ctrl + Space to accept
+
+# Bind Tab to menu-complete (Which is the default)
+# bindkey '^L' menu-complete
+
+# Load zsh-syntax-highlighting; should be last.
+{{ if eq .profile "mac" -}}
+source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+{{ else if eq .profile "ubuntu26" -}}
+source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+{{ else -}}
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+{{ end }}
+# Load zoxide (cd replacement)
+{{ if eq .profile "mac" -}}
+# Keep dependency and internal directories out of zoxide (including Yazi's picker).
+export _ZO_EXCLUDE_DIRS="$HOME:*/.venv:*/.venv/*:*/venv:*/venv/*:*/node_modules:*/node_modules/*:*/.git:*/.git/*:*/.jj:*/.jj/*:*/__pycache__:*/__pycache__/*"
+{{ end -}}
+eval "$(zoxide init zsh)"
+{{ if eq .profile "mac" -}}
+eval "$(fnm env --use-on-cd --shell zsh)" # fnm for node.js version manager
+# Load nvm (Node Version Manager)
+{{ else if eq .profile "ubuntu26" -}}
+eval "$(direnv hook zsh)"
+
+{{ end -}}
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+{{ if ne .profile "mac" -}}
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+{{ end }}

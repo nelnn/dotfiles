@@ -1,1 +1,61 @@
-{{ if (and (eq .chezmoi.os "darwin") (eq .profile "mac")) }}{{ include ".chezmoitemplates/profiles/mac/.config/shell/shortcutrc" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "ubuntu26"))) }}{{ include ".chezmoitemplates/profiles/ubuntu26/.config/shell/shortcutrc" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "x220"))) }}{{ include ".chezmoitemplates/profiles/x220/.config/shell/shortcutrc" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ end }}
+bindkey '^@' autosuggest-accept # Ctrl + Space to accept autosuggest
+{{ if eq .profile "mac" -}}
+bindkey -s '^o' 'y\n' # Ctrl + o open yazi; keep its directory on quit
+{{ else -}}
+bindkey -s '^o' 'yazi\n' # Ctrl + o open yazi
+{{ end }}
+# Change working directory upon quitting yazi
+function y() {
+	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+	yazi "$@" --cwd-file="$tmp"
+	if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+		builtin cd -- "$cwd"
+	fi
+	rm -f -- "$tmp"
+}
+
+{{ if eq .profile "mac" -}}
+function fff() {
+  local file
+  file=$(fd --type f 2>/dev/null | fzf --height=40 --preview "$(command -v batcat >/dev/null && echo batcat || echo bat) --color=always --style=numbers --line-range=:500 {}")
+  [[ -n "$file" ]] && nvim "$file"
+}
+bindkey -s '^f' 'fff\n'
+{{ else if eq .profile "ubuntu26" -}}
+# function fff() {
+#   local file
+#   file=$(fd --type f 2>/dev/null | fzf --height=40 --preview "$(command -v batcat >/dev/null && echo batcat || echo bat) --color=always --style=numbers --line-range=:500 {}")
+#   [[ -n "$file" ]] && nvim "$file"
+# }
+# bindkey -s '^f' 'fff\n'
+
+{{ end -}}
+{{ if ne .profile "mac" }}bindkey -s '^f' '^ucd "$(dirname "$(fzf --height=40 --preview "$(command -v batcat >/dev/null && echo batcat || echo bat) --color=always --style=numbers --line-range=:500 {}")")"\n'
+{{ end }}
+{{ if ne .profile "x220" -}}
+# Fuzzy find and open files with preview using fzf and bat
+rfv() (
+  export RFV_CWD="$PWD"
+  RELOAD='reload:rg --column --color=always --smart-case {q} || :'
+  OPENER='cd -- "$RFV_CWD" || exit
+          if [[ $FZF_SELECT_COUNT -eq 0 ]]; then
+            "${EDITOR:-nvim}" +{2} {1}
+          else
+            "${EDITOR:-nvim}" +cw -q {+f}
+          fi'
+  fzf --disabled --ansi --multi \
+      --bind "start:$RELOAD" --bind "change:$RELOAD" \
+      --bind "enter:become:$OPENER" \
+      --bind "ctrl-o:execute:$OPENER" \
+      --bind 'alt-a:select-all,alt-d:deselect-all,ctrl-/:toggle-preview' \
+      --delimiter : \
+      --preview "$(command -v batcat >/dev/null && echo batcat || echo bat) --style=full --color=always --highlight-line {2} {1}" \
+      --preview-window '~4,+{2}+4/3,<80(up)' \
+      --query "$*"
+)
+
+bindkey -s '^g' 'rfv\n'
+{{ end }}
+{{ if ne .profile "mac" -}}
+bindkey -s '^t' 'tmux-sessioniser \n'
+{{ end }}

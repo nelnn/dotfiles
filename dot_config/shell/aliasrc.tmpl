@@ -1,1 +1,43 @@
-{{ if (and (eq .chezmoi.os "darwin") (eq .profile "mac")) }}{{ include ".chezmoitemplates/profiles/mac/.config/shell/aliasrc" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "ubuntu26"))) }}{{ include ".chezmoitemplates/profiles/ubuntu26/.config/shell/aliasrc" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (and (eq .chezmoi.os "linux") (or (eq .profile "x220"))) }}{{ include ".chezmoitemplates/profiles/x220/.config/shell/aliasrc" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ end }}
+alias v="nvim"
+alias cd="z"
+alias man="batman"
+alias g="lazygit"
+alias d="lazydocker"
+alias dcu="docker compose up -d"
+alias dcd="docker compose down"
+alias tm="tmux"
+alias ls="eza{{ if eq .profile "x220" }} --icons{{ end }}"
+alias zconf="v ~/.config/zsh/.zshrc"
+alias vconf="v ~/.config/nvim/lua"
+
+{{ if ne .profile "x220" -}}
+alias dot="chezmoi cd"
+alias cat="{{ if eq .profile "mac" }}bat{{ else }}batcat{{ end }}"
+{{ end -}}
+{{ if ne .profile "ubuntu26" -}}
+alias tcli="transmission-cli"
+{{ end -}}
+{{ if ne .profile "mac" -}}
+alias prof="v ~/.config/shell/profile"
+alias venv="source .venv/bin/activate"
+alias tms="tmux-sessioniser"
+{{ end -}}
+
+{{ if eq .profile "mac" -}}
+alias mv="mv -i"
+alias cp="cp -i"
+alias j="lazyjj"
+alias aconf="nvim ~/.config/shell/aliasrc"
+{{ else if eq .profile "ubuntu26" -}}
+alias aliasrc="v ~/.config/shell/aliasrc"
+alias cam-on="systemctl --user start laptop-camera"
+alias cam-off="systemctl --user stop laptop-camera"
+alias cam-status="systemctl --user status laptop-camera"
+{{ else -}}
+alias p="sudo pacman"
+alias smic="sudo make install clean"
+alias ali="v ~/.config/shell/aliasrc"
+alias dwmc="cd ~/build/dwm; v config.h"
+alias blk="cd ~/build/dwmblocks-async; v config.h"
+alias arch="v ~/personal/post_install"
+{{ end -}}

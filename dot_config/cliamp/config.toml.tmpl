@@ -1,1 +1,7 @@
-{{ if or (and (eq .chezmoi.os "darwin") (eq .profile "mac")) (and (eq .chezmoi.os "linux") (eq .profile "ubuntu26")) }}{{ includeTemplate "profiles/core/.config/cliamp/config.toml.tmpl" . }}{{ end -}}
+{{ if eq .profile "ubuntu26" }}eq_preset = "Custom"
+
+eq = [-1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+{{ end }}theme = ""
+{{ if eq .profile "ubuntu26" }}speed = 1.00
+visualizer = "BarsOutline"
+{{ end -}}

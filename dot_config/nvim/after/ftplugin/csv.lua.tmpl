@@ -1,1 +1,5 @@
-{{ if (or (and (eq .chezmoi.os "darwin") (eq .profile "mac"))) }}{{ include ".chezmoitemplates/profiles/mac/.config/nvim/after/ftplugin/csv.lua" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ else if (or (and (eq .chezmoi.os "linux") (eq .profile "ubuntu26"))) }}{{ include ".chezmoitemplates/profiles/ubuntu26/.config/nvim/after/ftplugin/csv.lua" | replace "/Users/nsc" .chezmoi.homeDir | replace "/home/nsc" .chezmoi.homeDir | replace "/home/n" .chezmoi.homeDir }}{{ end }}
+{{ if eq .profile "mac" -}}
+vim.keymap.set("n", "<leader>cv", "<cmd>CsvViewToggle<cr>", { buffer = true, desc = "Toggle CSV view" })
+{{ else -}}
+vim.keymap.set("n", "<leader>gf", "<cmd>CsvViewToggle<cr>", { buffer = true, desc = "Toggle CSV view" })
+{{ end }}

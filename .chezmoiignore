@@ -207,6 +207,7 @@ local.sh
 .config/nvim/lua/config/autocmds.lua
 .config/nvim/lua/config/keymaps.lua
 .config/nvim/lua/config/options.lua
+.config/nvim/lua/config/tabline.lua
 .config/nvim/lua/plugins
 .config/nvim/lua/plugins/init.lua
 .config/nvim/snippets

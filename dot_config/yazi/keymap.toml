@@ -1,6 +1,11 @@
 #:schema https://yazi-rs.github.io/schemas/keymap.json
 
-{{ include ".chezmoitemplates/profiles/core/.config/yazi/keymap.toml" }}
+# Shared Yazi navigation bindings.
+[[mgr.prepend_keymap]]
+on = "f"
+run = "plugin jump-to-char"
+desc = "Jump to file by first character"
+
 
 [[mgr.prepend_keymap]]
 on = [ "g", "q" ]

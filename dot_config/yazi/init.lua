@@ -1,4 +1,6 @@
-{{ include ".chezmoitemplates/profiles/core/.config/yazi/init.lua" }}
+-- Display Git status markers in the file list.
+require("git"):setup({ order = 1500 })
+
 local home = os.getenv("HOME")
 
 require("yamb"):setup({
