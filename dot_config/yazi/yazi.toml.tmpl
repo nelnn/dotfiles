@@ -87,13 +87,11 @@ play = [
 	{ run = "open %s", desc = "Play with default app", for = "macos" },
 {{ else }}	{ run = 'mpv --force-window "$@"', orphan = true, for = "unix" },
 	{ run = '''mediainfo "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show media info", for = "unix" },
+{{ end -}}
 ]
 view = [
-{{ if eq .profile "ubuntu26" }}    { run = 'zathura %s', desc = "Zathura", orphan = true, for = "unix" },
-{{ else }}    { run = 'zathura "$@"', orphan = true, for = "unix" },
-    { run = 'sioyek "$@"', orphan = true, for = "unix" },
-{{ end -}}
-{{ end }}]
+    { run = 'zathura %s', desc = "Zathura", orphan = true, for = "unix" },
+]
 excel = [
 {{ if eq .profile "mac" }}	{ run = 'open -a "Microsoft Excel" %s', orphan = true, desc = "Microsoft Excel", for = "macos" },
 {{ else }}    { run = 'xdg-open "$1"', orphan = true, for = "unix" },
@@ -102,13 +100,9 @@ excel = [
 
 [open]
 prepend_rules = [
-{{ if eq .profile "x220" }}  { url = "*.pdf", use = "view" },
-{{ else -}}
-{{ if eq .profile "mac" }}	{ url = "*.pdf", use = [ "open", "reveal" ] },
-{{ else }}  { mime = "application/pdf", use = ["view", "open", "reveal"] },
+  { mime = "application/pdf", use = ["view", "open", "reveal"] },
   { url = "*.pdf", use = ["view", "open", "reveal"] },
-{{ end -}}
-{{ end }}  { mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use = "excel" },
+  { mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use = "excel" },
 ]
 {{ if ne .profile "mac" -}}
 rules = [

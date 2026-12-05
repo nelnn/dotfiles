@@ -14,16 +14,8 @@
     ".config/borders/bordersrc": [
       "mac"
     ],
-    ".config/btop/btop.conf": [
-      "mac",
-      "ubuntu26"
-    ],
     ".config/cheat/conf.yml": [
       "mac"
-    ],
-    ".config/cliamp/config.toml": [
-      "mac",
-      "ubuntu26"
     ],
     ".config/direnv/direnv.toml": [
       "ubuntu26"
