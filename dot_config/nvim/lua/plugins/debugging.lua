@@ -1,6 +1,7 @@
 return {
   {
     "nelnn/bear.nvim",
+    branch = "feat/add-pypsark-support",
     ft = "python",
     dependencies = {
       "mfussenegger/nvim-dap",

@@ -49,11 +49,14 @@ return {
   {
     -- dir = "{{ .chezmoi.homeDir }}/projects/bear.pr",
     "nelnn/bear.nvim",
+    branch = "feat/add-pypsark-support",
     ft = "python",
     dependencies = {
       "mfussenegger/nvim-dap",
     },
-    -- opts = {},
+    opts = {
+      spark = { max_rows = 10000 },
+    },
     -- opts = {
     --   cache_dir = "~/.cache/nvim/bear",
     --   file_name = "tmp_" .. os.date("%m%d_%H%M%S") .. ".csv",
