@@ -1,1 +1,0 @@
-{{ if or (and (eq .chezmoi.os "darwin") (eq .profile "mac")) (and (eq .chezmoi.os "linux") (eq .profile "ubuntu26")) }}{{ includeTemplate "profiles/core/.config/btop/btop.conf.tmpl" . }}{{ end -}}

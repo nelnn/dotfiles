@@ -6,6 +6,9 @@ show_hidden  = true
 mouse_events = [ "click", "scroll" ]
 
 [opener]
+view = [
+	{ run = "zathura %s", orphan = true, desc = "Zathura", for = "unix" },
+]
 play = [
 	{ run = "mpv --force-window %s", orphan = true, desc = "Play with mpv", for = "unix" },
 	{ run = "open %s", desc = "Play with default app", for = "macos" },
@@ -16,6 +19,7 @@ excel = [
 
 [open]
 prepend_rules = [
-	{ url = "*.pdf", use = [ "open", "reveal" ] },
+	{ mime = "application/pdf", use = [ "view", "open", "reveal" ] },
+	{ url = "*.pdf", use = [ "view", "open", "reveal" ] },
 	{ mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use = "excel" },
 ]

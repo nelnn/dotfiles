@@ -12,8 +12,8 @@ Profiles preserve the original branch's file set. A config absent from that bran
 is not silently inherited from another machine. Identical content is stored once;
 files that differ use small `.tmpl` selectors and raw bodies in
 `.chezmoitemplates/profiles/`. Shared Mac/Ubuntu bodies live in `profiles/core/`
-(previously `mac-ubuntu26/`); btop, cliamp, Neovim bootstrap and visit helpers use
-shared `.tmpl` bodies with small profile-specific sections. These are evaluated
+(previously `mac-ubuntu26/`); Neovim bootstrap and visit helpers use shared `.tmpl`
+bodies with small profile-specific sections. These are evaluated
 with `includeTemplate`; other bodies remain literal includes. Mac Neovim follows Ubuntu (without ClickHouse),
 with Mac-specific tmux bindings and corrected paths; X220's tree remains separate.
 `.chezmoiignore` gates both OS and profile, including files unique to one Neovim tree.

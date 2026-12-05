@@ -100,15 +100,11 @@ local.sh
 {{ end }}
 
 {{ if not (or (and (eq .chezmoi.os "darwin") (eq .profile "mac")) (and (eq .chezmoi.os "linux") (or (eq .profile "ubuntu26")))) }}
-.config/btop
-.config/cliamp
 .config/ghostty
 .config/git
 .config/lazydocker
 .config/lazygit
 .config/vicinae
-.config/btop/btop.conf
-.config/cliamp/config.toml
 .config/ghostty/config
 .config/git/config
 .config/lazydocker/config.yml
