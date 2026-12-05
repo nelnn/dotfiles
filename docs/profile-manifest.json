@@ -70,12 +70,6 @@
     ".config/mpv/mpv.conf": [
       "mac"
     ],
-    ".config/newsboat/config": [
-      "x220"
-    ],
-    ".config/newsboat/urls": [
-      "x220"
-    ],
     ".config/npm/npmrc": [
       "mac"
     ],

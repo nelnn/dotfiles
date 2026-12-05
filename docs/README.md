@@ -6,7 +6,7 @@ Active source: `~/.local/share/chezmoi`. No branch switching is required.
 | --- | --- | --- |
 | `mac` | macOS | `main`; Karabiner, Rift, Borders, SketchyBar, macOS Ghostty bindings |
 | `ubuntu26` | Linux | `ubuntu26`; Herdr, o-tiling, Wofi, direnv, Ubuntu zsh plugin paths |
-| `x220` | Linux | `x220`; X11, Dunst, Picom, Newsboat, statusbar scripts, Arch zsh plugin paths |
+| `x220` | Linux | `x220`; X11, Dunst, Picom, statusbar scripts, Arch zsh plugin paths |
 
 Profiles preserve the original branch's file set. A config absent from that branch
 is not silently inherited from another machine. Edit each config in `dot_config/` or `dot_local/`. Shared settings appear once;

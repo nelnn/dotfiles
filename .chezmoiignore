@@ -50,6 +50,14 @@ local.sh
 .local/bin/scripts/login-workspaces
 {{ end }}
 
+# Qt uses Library/Preferences on macOS and .config on Linux.
+{{ if not (and (eq .chezmoi.os "darwin") (eq .profile "mac")) }}
+Library/Preferences/lektra
+{{ end }}
+{{ if not (and (eq .chezmoi.os "linux") (or (eq .profile "ubuntu26") (eq .profile "x220"))) }}
+.config/lektra
+{{ end }}
+
 {{ if not (and (eq .chezmoi.os "darwin") (eq .profile "mac")) }}
 .config/borders
 .config/cheat
@@ -114,7 +122,6 @@ local.sh
 
 {{ if not (and (eq .chezmoi.os "linux") (or (eq .profile "x220"))) }}
 .config/dunst
-.config/newsboat
 .config/picom
 .config/x11
 .local/bin/scripts/dmenu-cliphist
@@ -125,8 +132,6 @@ local.sh
 .local/bin/scripts/statusbar
 .local/bin/scripts/tmp
 .config/dunst/dunstrc
-.config/newsboat/config
-.config/newsboat/urls
 .config/picom/picom.conf
 .config/x11/.Xresources
 .config/x11/xinitrc
